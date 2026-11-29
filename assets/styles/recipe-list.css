@@ -56,11 +56,16 @@
     flex-shrink: 0;
 }
 
+.batch-complete-cell {
+    width: 28px;
+    text-align: center;
+}
+
 .batch-complete-checkbox {
     width: 18px;
     height: 18px;
-    flex-shrink: 0;
-    margin-inline: 4px 6px;
+    margin: 0;
+    vertical-align: middle;
     accent-color: #4caf50;
     cursor: pointer;
 }

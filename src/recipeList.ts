@@ -764,12 +764,14 @@ export class RecipeList {
         let recipe = Repository.current.GetById<Recipe>(recipeModel.recipeId);
         return `
             <tr class="recipe-item${recipeModel.batchComplete ? " batch-complete" : ""}" data-iid="${recipeModel.iid}" draggable="true">
+                <td class="batch-complete-cell">
+                    <input type="checkbox" class="batch-complete-checkbox" aria-label="Batch complete" title="Batch complete"
+                        data-iid="${recipeModel.iid}" data-action="toggle_batch_complete" ${recipeModel.batchComplete ? "checked" : ""}>
+                </td>
                 ${this.renderRecipeShortInfo(recipe, recipeModel, group)}
                 ${this.renderIoInfo(recipeModel.flow, group)}
                 <td>
                     <div class="icon-container">
-                        <input type="checkbox" class="batch-complete-checkbox" aria-label="Batch complete" title="Batch complete"
-                            data-iid="${recipeModel.iid}" data-action="toggle_batch_complete" ${recipeModel.batchComplete ? "checked" : ""}>
                         <button class="delete-btn" data-iid="${recipeModel.iid}" data-action="change_recipe" data-tooltip="change_recipe">↔</button>
                         <button class="delete-btn" data-iid="${recipeModel.iid}" data-action="delete_recipe">x</button>
                     </div>
@@ -781,6 +783,7 @@ export class RecipeList {
     private renderCollapsedGroup(group: RecipeGroupModel, parentGroup: RecipeGroupModel, level: number = 0): string {
         return `
             <tr class="recipe-group collapsed" data-iid="${group.iid}" draggable="true">
+                <td></td>
                 <td>
                     <div class="icon-container">
                         <button class="expand-btn icon-button" data-iid="${group.iid}" data-action="toggle_collapse"></button>
@@ -804,9 +807,10 @@ export class RecipeList {
     private renderExpandedGroup(group: RecipeGroupModel, level: number = 0): string {
         return `
             <tr class="recipe-group expanded" data-iid="${group.iid}">
-                <td colspan="6" class="expanded-group-cell nested-level-${level%2}">
+                <td colspan="7" class="expanded-group-cell nested-level-${level%2}">
                     <table class="recipe-table">
                         <tr>
+                            <th class="batch-complete-cell" aria-label="Batch completion"></th>
                             <th class="icon-cell">
                                 <div class="icon-container">
                                     <button class="collapse-btn icon-button" data-iid="${group.iid}" data-action="toggle_collapse"></button>
@@ -827,7 +831,7 @@ export class RecipeList {
                             </th>
                         </tr>
                         <tr>
-                            <td></td>
+                            <td colspan="2"></td>
                             <td>Group total:</td>
                             ${this.renderIoInfo(group.flow, group)}
                             <td></td>
@@ -900,6 +904,7 @@ export class RecipeList {
             <table class="recipe-table root-group" data-iid="${group.iid}">
                 <thead>
                     <tr>
+                        <th class="batch-complete-cell" aria-label="Batch completion"></th>
                         <th class="icon-cell"></th>
                         <th class="short-info-cell"></th>
                         <th class="energy-cell">${page.settings.showMaxPower ? 'MAX POWER' : 'AVG POWER'}</th>
@@ -908,7 +913,7 @@ export class RecipeList {
                         <th class="action-cell"></th>
                     </tr>
                     <tr>
-                        <td></td>
+                        <td colspan="2"></td>
                         <td>Grand total:</td>
                         ${this.renderIoInfo(group.flow, group)}
                         <td></td>
@@ -939,7 +944,7 @@ export class RecipeList {
         
         return `
             <tr class="group-links">
-                <td colspan="6">
+                <td colspan="7">
                     <div class="hgroup">
                         <span class="links-label" data-tooltip="link">Links: (?)</span>
                     </div>
@@ -959,7 +964,7 @@ export class RecipeList {
     private renderButtons(group: RecipeGroupModel): string {
         return `
             <tr class="group-buttons" data-iid="${group.iid}">
-                <td colspan="6">
+                <td colspan="7">
                     <div>
                         <a href="#" class="add-recipe-btn" data-iid="${group.iid}" data-action="add_recipe">Add Recipe</a> •
                         <a href="#" class="add-group-btn" data-iid="${group.iid}" data-action="add_group">Add Group</a> •
