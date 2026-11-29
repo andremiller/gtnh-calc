@@ -46,6 +46,19 @@ export class RecipeList {
     }
 
     private setupActionHandlers() {
+        this.actionHandlers.set("toggle_batch_complete", (obj, event) => {
+            if (obj instanceof RecipeModel && event.type === "change" && event.target instanceof HTMLInputElement) {
+                obj.batchComplete = event.target.checked;
+                const restoreFocus = document.activeElement === event.target;
+                UpdateProject(true);
+                if (restoreFocus) {
+                    this.recipeItemsContainer.querySelector<HTMLInputElement>(
+                        `[data-action="toggle_batch_complete"][data-iid="${obj.iid}"]`
+                    )?.focus({ preventScroll: true });
+                }
+            }
+        });
+
         this.actionHandlers.set("delete_product", (obj, event, parent) => {
             if (obj instanceof ProductModel && parent instanceof PageModel && event.type === "click") {
                 const index = parent.products.findIndex((p: ProductModel) => p.iid === obj.iid);
@@ -335,6 +348,8 @@ export class RecipeList {
             if (obj instanceof RecipeModel && event.type === "click") {
                 const recipe = Repository.current.GetById<Recipe>(obj.recipeId);
                 if (recipe) {
+                    if (obj.recipeId !== recipe.id)
+                        obj.batchComplete = false;
                     obj.recipeId = recipe.id;
                     UpdateProject();
                 }
@@ -346,6 +361,8 @@ export class RecipeList {
                 const callback: ShowNeiCallback = {
                     onSelectRecipe: (recipe: Recipe) => {
                         let mustResetCrafter = obj.multiblockCrafter && recipe.recipeType.multiblocks.includes(obj.multiblockCrafter);
+                        if (obj.recipeId !== recipe.id)
+                            obj.batchComplete = false;
                         obj.recipeId = recipe.id;
                         obj.voltageTier = Math.max(recipe.gtRecipe?.voltageTier ?? 0, obj.voltageTier);
                         if (mustResetCrafter) {
@@ -746,11 +763,13 @@ export class RecipeList {
     private renderRecipe(recipeModel: RecipeModel, group: RecipeGroupModel, level: number = 0): string {
         let recipe = Repository.current.GetById<Recipe>(recipeModel.recipeId);
         return `
-            <tr class="recipe-item" data-iid="${recipeModel.iid}" draggable="true">
+            <tr class="recipe-item${recipeModel.batchComplete ? " batch-complete" : ""}" data-iid="${recipeModel.iid}" draggable="true">
                 ${this.renderRecipeShortInfo(recipe, recipeModel, group)}
                 ${this.renderIoInfo(recipeModel.flow, group)}
                 <td>
                     <div class="icon-container">
+                        <input type="checkbox" class="batch-complete-checkbox" aria-label="Batch complete" title="Batch complete"
+                            data-iid="${recipeModel.iid}" data-action="toggle_batch_complete" ${recipeModel.batchComplete ? "checked" : ""}>
                         <button class="delete-btn" data-iid="${recipeModel.iid}" data-action="change_recipe" data-tooltip="change_recipe">↔</button>
                         <button class="delete-btn" data-iid="${recipeModel.iid}" data-action="delete_recipe">x</button>
                     </div>

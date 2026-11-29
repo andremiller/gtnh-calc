@@ -196,8 +196,8 @@ export class PageManager {
         }
     }
 
-    private switchPage(pageName: string) {
-        if (this.currentPage === pageName) return;
+    private switchPage(pageName: string, forceReload: boolean = false) {
+        if (this.currentPage === pageName && !forceReload) return;
         
         this.currentPage = pageName;
         
@@ -208,7 +208,7 @@ export class PageManager {
             // If not in cache, load from localStorage
             const stored = localStorage.getItem(`p:${pageName}`);
             if (stored) {
-                page = new PageModel(JSON.parse(stored));
+                page = new PageModel(JSON.parse(stored), true);
                 ValidateAndNotify(page);
                 page.name = pageName;
                 this.pageCache.set(pageName, page);
@@ -343,8 +343,7 @@ export class PageManager {
         
         this.pageCache.set(pageName, model);
         model.addToHistory(serialized);
-        this.switchPage(pageName);
-        this.render();
+        this.switchPage(pageName, true);
     }
 
     private renamePage(oldName: string, newName: string) {

@@ -56,6 +56,24 @@
     flex-shrink: 0;
 }
 
+.batch-complete-checkbox {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    margin-inline: 4px 6px;
+    accent-color: #4caf50;
+    cursor: pointer;
+}
+
+.batch-complete-checkbox:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 1px;
+}
+
+.recipe-item.batch-complete {
+    background-color: rgba(76, 175, 80, 0.12);
+}
+
 /* Base table layout */
 .recipe-table {
     width: 100%;

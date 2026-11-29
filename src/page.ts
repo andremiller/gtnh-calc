@@ -11,6 +11,8 @@ export abstract class ModelObjectVisitor
 {
     abstract VisitData(parent:ModelObject, key:string, data:any):void;
     abstract VisitObject(parent:ModelObject, key:string, obj:ModelObject):void;
+    VisitLocalData(parent:ModelObject, key:string, data:any):void {}
+
     VisitArray(parent:ModelObject, key:string, array:ModelObject[]):void
     {
         for (const obj of array) {
@@ -24,8 +26,17 @@ class ModelObjectSerializer extends ModelObjectVisitor
     stack: object[] = [];
     current: {[key:string]: any} = {};
 
+    constructor(private readonly includeLocalData: boolean) {
+        super();
+    }
+
     VisitData(parent:ModelObject, key: string, data: any): void {
         this.current[key] = data;
+    }
+
+    VisitLocalData(parent:ModelObject, key: string, data: any): void {
+        if (this.includeLocalData)
+            this.VisitData(parent, key, data);
     }
 
     VisitObject(parent:ModelObject, key: string, obj: ModelObject): void {
@@ -121,8 +132,8 @@ class ModelObjectIidScanner extends ModelObjectVisitor
     }
 }
 
-let serializer = new ModelObjectSerializer();
-export { serializer };
+export const serializer = new ModelObjectSerializer(true);
+export const portableSerializer = new ModelObjectSerializer(false);
 let iidScanner = new ModelObjectIidScanner();
 
 export function GetByIid(iid:number):iidScanResult
@@ -204,7 +215,7 @@ export class RecipeGroupModel extends RecipeGroupEntry
         visitor.VisitData(this, "name", this.name);
     }
 
-    constructor(source:any = undefined)
+    constructor(source:any = undefined, loadLocalData: boolean = false)
     {
         super();
         if (source instanceof Object) {
@@ -213,9 +224,9 @@ export class RecipeGroupModel extends RecipeGroupEntry
             if (source.elements instanceof Array)
                 this.elements = source.elements.map((element: any) => {
                     if (element.type === "recipe")
-                        return new RecipeModel(element);
+                        return new RecipeModel(element, loadLocalData);
                     else
-                        return new RecipeGroupModel(element);
+                        return new RecipeGroupModel(element, loadLocalData);
                 });
             if (source.collapsed === true)
                 this.collapsed = true;
@@ -234,6 +245,7 @@ export class RecipeModel extends RecipeGroupEntry
     crafter: string | undefined;
     choices: {[key:string]:number} = {};
     fixedCrafterCount?:number;
+    batchComplete: boolean = false;
 
     recipesPerMinute:number = 0;
     crafterCount:number = 0;
@@ -255,9 +267,11 @@ export class RecipeModel extends RecipeGroupEntry
         visitor.VisitData(this, "crafter", this.crafter);
         visitor.VisitData(this, "choices", this.choices);
         visitor.VisitData(this, "fixedCrafterCount", this.fixedCrafterCount);
+        if (this.batchComplete)
+            visitor.VisitLocalData(this, "batchComplete", true);
     }
 
-    constructor(source:any = undefined)
+    constructor(source:any = undefined, loadLocalData: boolean = false)
     {
         super();
         if (source instanceof Object) {
@@ -271,6 +285,7 @@ export class RecipeModel extends RecipeGroupEntry
                 this.choices = source.choices;
             if (typeof source.fixedCrafterCount === "number")
                 this.fixedCrafterCount = source.fixedCrafterCount;
+            this.batchComplete = loadLocalData && source.batchComplete === true;
         }
     }
 
@@ -367,20 +382,20 @@ export class PageModel extends ModelObject
         visitor.VisitData(this, "settings", this.settings);
     }
 
-    constructor(source:any = undefined)
+    constructor(source:any = undefined, loadLocalData: boolean = false)
     {
         super();
-        this.loadFromObject(source);
+        this.loadFromObject(source, loadLocalData);
     }
 
-    private loadFromObject(source:any) {
+    private loadFromObject(source:any, loadLocalData: boolean) {
         if (source instanceof Object) {
             if (typeof source.name === "string")
                 this.name = source.name;
             if (source.products instanceof Array)
                 this.products = source.products.map((product: any) => new ProductModel(product));
             if (source.rootGroup instanceof Object)
-                this.rootGroup = new RecipeGroupModel(source.rootGroup);
+                this.rootGroup = new RecipeGroupModel(source.rootGroup, loadLocalData);
             this.settings.showMaxPower = source.settings?.showMaxPower === true;
             if (source.settings instanceof Object) {
                 if (typeof source.settings.minVoltage === "number")
@@ -406,7 +421,7 @@ export class PageModel extends ModelObject
             this.history.pop(); // Remove current state
             const previousState = this.history[this.history.length - 1];
             try {
-                this.loadFromObject(JSON.parse(previousState));
+                this.loadFromObject(JSON.parse(previousState), true);
                 SolvePage(this);
                 return true;
             } catch (e) {
@@ -530,7 +545,7 @@ async function GetUrlHashFromJson(json:string):Promise<string>
 }
 
 export async function CopyCurrentPageUrl() {
-    const serialized = serializer.Serialize(page);
+    const serialized = portableSerializer.Serialize(page);
     const jsonString = JSON.stringify(serialized);
     const hash = await GetUrlHashFromJson(jsonString);
     const url = `${window.location.origin}${window.location.pathname}#${hash}`;
@@ -538,7 +553,7 @@ export async function CopyCurrentPageUrl() {
 }
 
 export function DownloadCurrentPage() {
-    const serialized = serializer.Serialize(page);
+    const serialized = portableSerializer.Serialize(page);
     const prettyJson = JSON.stringify(serialized, null, 2);
     const blob = new Blob([prettyJson], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
