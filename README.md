@@ -11,10 +11,10 @@ Large parts of this project were written using AI assistance, so code style and 
 
 - Updated the data export for **GTNH 2.9.2**. See the [validation record](docs/export-validation-2.9.2.md).
 
-- Check **Batch complete** on each recipe row as you finish crafting. Progress is saved per page in your browser. Downloaded projects and share links open with all steps unchecked.
+- Check **Batch complete** on each recipe row as you finish crafting.
 
-- Added a per-page **Average Power / Max Power** toggle below **Whole recipes only**. It switches recipe, group, and page totals between average draw at the planned production rate and peak draw with all required machines running at once.
-
+- Added a per-page **Average Power / Max Power** toggle below **Whole recipes only**.
+  
 - Keep the New Page controls visible while scrolling through saved pages.
 
 - Filter saved pages by name as you type, with a clear button.
