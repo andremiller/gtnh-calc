@@ -817,7 +817,7 @@ export class RecipeList {
                                     <input type="text" class="group-name-input" value="${group.name}" data-iid="${group.iid}" data-action="update_group_name" placeholder="Group name">
                                 </div>
                             </th>
-                            <th class="energy-cell">${page.settings.showMaxPower ? 'MAX POWER' : 'AVERAGE POWER'}</th>
+                            <th class="energy-cell">${page.settings.showMaxPower ? 'MAX POWER' : 'AVG POWER'}</th>
                             <th class="inputs-cell">INPUTS/${page.settings.timeUnit}</th>
                             <th class="outputs-cell">OUTPUTS/${page.settings.timeUnit}</th>
                             <th class="action-cell">
@@ -902,7 +902,7 @@ export class RecipeList {
                     <tr>
                         <th class="icon-cell"></th>
                         <th class="short-info-cell"></th>
-                        <th class="energy-cell">${page.settings.showMaxPower ? 'MAX POWER' : 'AVERAGE POWER'}</th>
+                        <th class="energy-cell">${page.settings.showMaxPower ? 'MAX POWER' : 'AVG POWER'}</th>
                         <th class="inputs-cell">INPUTS/${page.settings.timeUnit}</th>
                         <th class="outputs-cell">OUTPUTS/${page.settings.timeUnit}</th>
                         <th class="action-cell"></th>

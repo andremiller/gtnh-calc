@@ -49,7 +49,7 @@ The 0.3.x direct exporter targets the same collectors and filtering as NESQL/C#:
 
 ## Documentation Maintenance
 
-Keep `README.md` up to date when adding features or changing behavior, setup, or deployment. Add a concise bullet under “Changes since fork” for each meaningful change, linking upstream pull requests and crediting their authors when applicable. Dataset updates share a single bullet at the top of the list.
+Keep `README.md` up to date when adding features or changing behavior, setup, or deployment. Add one brief bullet under “Changes since fork” for each meaningful change. Match the wording and level of detail of nearby entries. Link upstream pull requests and credit their authors when applicable. Dataset updates share a single bullet at the top of the list.
 
 Keep `docs/export-format.md` in sync when changing binary serialization, repository loading, record layouts, search indexing, or icon atlas generation and consumption. Cross-check format changes against both producer and consumer source, and distinguish compatibility requirements from exporter implementation details. Update `gtnh-calc-export-mod/README.md` when changing the mod's build, installation, command behavior, or verified release status. Keep `docs/export-scope.md` aligned with recipe selection, item filtering, and deferred features. Keep reference provenance and licensing for adapted compatibility code; modified LGPL adapter files retain their headers. Record real-export provenance, recipe counts, exclusions, and the exact checks performed committing only the explicitly requested, validated `data.bin`/`atlas.webp` dataset pair. Keep full export reports, diagnostic dumps and local client files outside the repository.
 
