@@ -96,6 +96,14 @@ export class PageManager {
             }
         });
 
+        document.querySelector('.recipe-list')?.addEventListener('click', (e) => {
+            const target = e.target as HTMLElement;
+            if (target.closest('[data-action="duplicate-page"]')) {
+                e.preventDefault();
+                this.duplicateCurrentPage();
+            }
+        });
+
         // Add NEI link handler
         document.getElementById('nei-link')?.addEventListener('click', (e) => {
             e.preventDefault();
@@ -303,6 +311,16 @@ export class PageManager {
             counter++;
         }
         return finalName;
+    }
+
+    private duplicateCurrentPage() {
+        if (!this.currentPage || !page) return;
+
+        const name = this.generateUniquePageName(`${this.currentPage} Copy`);
+        const serialized = JSON.stringify(serializer.Serialize(page));
+        const copy = new PageModel(JSON.parse(serialized), true);
+        copy.name = name;
+        this.saveAndSwitchToPage(name, copy);
     }
 
     public importPage(model: PageModel) {

@@ -893,7 +893,8 @@ export class RecipeList {
                 <div class="share-links">
                     Share:
                     <a href="#" data-action="copy_link">Copy shareable link to clipboard</a> •
-                    <a href="#" data-action="download">Download</a>
+                    <a href="#" data-action="download">Download</a> •
+                    <a href="#" data-action="duplicate-page">Duplicate</a>
                 </div>
             </div>
         `;
