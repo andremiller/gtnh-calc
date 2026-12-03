@@ -65,15 +65,10 @@ function CreateLinkByAlgorithm(model:Model, algorithm:LinkAlgorithm, group:Recip
     model.constraints[linkName] = {equal:amount};
 }
 
-function PreProcessRecipe(recipeModel:RecipeModel, model:Model, collection:LinkCollection)
+export function configureRecipe(recipeModel: RecipeModel, recipe: Recipe): void
 {
     recipeModel.runningPower = 0;
-    let recipe = Repository.current.GetById<Recipe>(recipeModel.recipeId);
-    if (!recipe)
-        return;
     recipeModel.recipe = recipe;
-    let varName = `recipe_${recipeModel.iid}`;
-    model.variables[varName] = {"obj":1};
 
     recipeModel.overclockFactor = 1;
 
@@ -142,19 +137,32 @@ function PreProcessRecipe(recipeModel:RecipeModel, model:Model, collection:LinkC
         recipeModel.parallels = parallels;
         recipeModel.overclockTiers = overclockTiers;
         recipeModel.overclockName = overclockResult.overclockName;
-
-        if (recipeModel.fixedCrafterCount) {
-            let crafterName = `fixed_${recipeModel.iid}`;
-            let fixedRecipesPerMinute = recipeModel.fixedCrafterCount * recipeModel.overclockFactor / recipe.gtRecipe.durationMinutes;
-            model.variables[varName][crafterName] = 1;
-            model.constraints[crafterName] = {equal:fixedRecipesPerMinute};
-        }
     }
 
-    let recipeItems = machineInfo?.recipe ? machineInfo.recipe(recipeModel, recipeModel.choices, recipe.items) : recipe.items;
-    recipeModel.recipeItems = recipeItems;
+    recipeModel.recipeItems = machineInfo?.recipe ? machineInfo.recipe(recipeModel, recipeModel.choices, recipe.items) : recipe.items;
+}
 
-    for (const slot of recipeItems) {
+function PreProcessRecipe(recipeModel:RecipeModel, model:Model, collection:LinkCollection)
+{
+    const recipe = Repository.current.GetById<Recipe>(recipeModel.recipeId);
+    if (!recipe) {
+        recipeModel.runningPower = 0;
+        return;
+    }
+    configureRecipe(recipeModel, recipe);
+
+    const varName = `recipe_${recipeModel.iid}`;
+    model.variables[varName] = {"obj":1};
+
+    const gtRecipe = recipe.gtRecipe;
+    if (gtRecipe && gtRecipe.durationTicks > 0 && recipeModel.fixedCrafterCount) {
+        const crafterName = `fixed_${recipeModel.iid}`;
+        const fixedRecipesPerMinute = recipeModel.fixedCrafterCount * recipeModel.overclockFactor / gtRecipe.durationMinutes;
+        model.variables[varName][crafterName] = 1;
+        model.constraints[crafterName] = {equal:fixedRecipesPerMinute};
+    }
+
+    for (const slot of recipeModel.recipeItems) {
         const goods = slot.goods;
         let amount = slot.amount * slot.probability;
         let container = goods instanceof Item && goods.container;

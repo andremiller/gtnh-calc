@@ -1,6 +1,7 @@
 import { PageModel, serializer, SetCurrentPage, addProjectChangeListener, page, UpdateProject, ModelObjectValidator } from './page.js';
 import { showConfirmDialog } from './dialogues.js';
 import { ShowNei, ShowNeiMode } from "./nei.js";
+import { savedPageOutputNames } from './pageFilter.js';
 
 async function ValidateAndNotify(page: PageModel): Promise<void> {
     const validator = new ModelObjectValidator();
@@ -35,7 +36,9 @@ export class PageManager {
     private currentPage: string | null = null;
     private pageListContainer: HTMLElement;
     private pageCache: Map<string, PageModel> = new Map();
+    private pageOutputCache = new Map<string, { serialized: string; names: string[] }>();
     private pageFilter: string = "";
+    private visiblePages: string[] = [];
     private undoInProgress: boolean = false;
 
     constructor() {
@@ -68,6 +71,9 @@ export class PageManager {
                 if (!this.undoInProgress) {
                     page.addToHistory(serialized);
                 }
+                if (this.pageFilter && this.matchesPageFilter(this.currentPage) !== this.visiblePages.includes(this.currentPage)) {
+                    this.render();
+                }
             }
         });
     }
@@ -75,7 +81,7 @@ export class PageManager {
     private setupEventListeners() {
         const filterInput = document.getElementById('page-filter') as HTMLInputElement;
         filterInput.addEventListener('input', () => {
-            this.pageFilter = filterInput.value;
+            this.pageFilter = filterInput.value.toLowerCase();
             this.render();
         });
         document.getElementById('page-filter-clear')!.addEventListener('click', () => {
@@ -153,18 +159,31 @@ export class PageManager {
         this.pages.sort();
     }
 
+    private matchesPageFilter(name: string): boolean {
+        if (name.toLowerCase().includes(this.pageFilter)) return true;
+
+        const serialized = localStorage.getItem(`p:${name}`);
+        if (serialized === null) return false;
+
+        let outputs = this.pageOutputCache.get(name);
+        if (outputs?.serialized !== serialized) {
+            outputs = { serialized, names: savedPageOutputNames(serialized) };
+            this.pageOutputCache.set(name, outputs);
+        }
+        return outputs.names.some(output => output.includes(this.pageFilter));
+    }
+
     private render() {
         this.pageListContainer.innerHTML = '';
 
-        const query = this.pageFilter.toLowerCase();
-        const visiblePages = this.pages.filter(name => name.toLowerCase().includes(query));
-        if (visiblePages.length === 0) {
+        this.visiblePages = this.pages.filter(name => this.matchesPageFilter(name));
+        if (this.visiblePages.length === 0) {
             const message = document.createElement('div');
             message.className = 'page-filter-empty';
             message.textContent = 'No matching pages';
             this.pageListContainer.appendChild(message);
         }
-        visiblePages.forEach(pageName => {
+        this.visiblePages.forEach(pageName => {
             if (pageName === this.currentPage) {
                 const container = document.createElement('div');
                 container.className = 'active-page';
@@ -376,6 +395,7 @@ export class PageManager {
         // Remove from old name
         localStorage.removeItem(`p:${oldName}`);
         this.pageCache.delete(oldName);
+        this.pageOutputCache.delete(oldName);
         const oldIndex = this.pages.indexOf(oldName);
         if (oldIndex !== -1) {
             this.pages.splice(oldIndex, 1);
@@ -443,6 +463,7 @@ export class PageManager {
                 localStorage.removeItem(`p:${pageName}`);
                 // Remove from cache
                 this.pageCache.delete(pageName);
+                this.pageOutputCache.delete(pageName);
                 // Remove from pages list
                 const index = this.pages.indexOf(pageName);
                 if (index !== -1) {

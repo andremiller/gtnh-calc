@@ -84,6 +84,7 @@ describe('Solver', () => {
 
         nestedRecipe.batchComplete = false;
         project.addToHistory(saveLocally());
+        project.addToHistory(saveLocally());
         expect(project.undo()).toBe(true);
         expect(getProgress(project)).toEqual([false, true]);
         expect(project.undo()).toBe(true);

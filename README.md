@@ -21,7 +21,7 @@ Large parts of this project were written using AI assistance, so code style and 
   
 - Keep the New Page controls visible while scrolling through saved pages.
 
-- Filter saved pages by name as you type, with a clear button.
+- Filter saved pages by name or recipe output, including intermediates and byproducts, as you type.
 
 - Item tooltips show an icon beside the name and include the hovered icon’s quantity.
 

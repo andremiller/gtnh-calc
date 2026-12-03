@@ -410,6 +410,7 @@ export class PageModel extends ModelObject
 
     // Undo history methods
     addToHistory(json:string) {
+        if (this.history[this.history.length - 1] === json) return;
         this.history.push(json);
         if (this.history.length > this.MAX_HISTORY) {
             this.history.shift();
