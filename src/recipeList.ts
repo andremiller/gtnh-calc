@@ -6,6 +6,7 @@ import { ShowTooltip } from "./tooltip.js";
 import { IconBox } from "./itemIcon.js";
 import { ShowDropdown, HideDropdown } from "./dropdown.js";
 import { machines, notImplementedMachine, singleBlockMachine, GetSingleBlockMachine, GetParameter } from "./machines.js";
+import { autoOrderRecipes } from "./recipeOrder.js";
 
 const linkAlgorithmNames: { [key in LinkAlgorithm]: string } = {
     [LinkAlgorithm.Match]: "",
@@ -209,6 +210,20 @@ export class RecipeList {
         this.actionHandlers.set("add_group", (obj, event, parent) => {
             if (obj instanceof RecipeGroupModel && event.type === "click") {
                 this.addGroup(obj);
+            }
+        });
+
+        this.actionHandlers.set("auto_order", (obj, event) => {
+            if (obj instanceof RecipeGroupModel && event.type === "click") {
+                event.preventDefault();
+                if (!autoOrderRecipes(page, obj)) return;
+                const restoreFocus = document.activeElement === event.target;
+                UpdateProject(true);
+                if (restoreFocus) {
+                    this.recipeItemsContainer.querySelector<HTMLElement>(
+                        `[data-action="auto_order"][data-iid="${obj.iid}"]`
+                    )?.focus({ preventScroll: true });
+                }
             }
         });
 
@@ -969,6 +984,7 @@ export class RecipeList {
                     <div>
                         <a href="#" class="add-recipe-btn" data-iid="${group.iid}" data-action="add_recipe">Add Recipe</a> •
                         <a href="#" class="add-group-btn" data-iid="${group.iid}" data-action="add_group">Add Group</a> •
+                        <a href="#" data-iid="${group.iid}" data-action="auto_order">Auto Order</a> •
                         You can also add recipes by clicking on an item.
                     </div>
                 </td>

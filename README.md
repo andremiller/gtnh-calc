@@ -11,6 +11,8 @@ Large parts of this project were written using AI assistance, so code style and 
 
 - Updated the data export for **GTNH 2.9.2**. See the [validation record](docs/export-validation-2.9.2.md).
 
+- Use **Auto Order** beside **Add Group** to arrange a recipe list from finished products at the top to raw inputs at the bottom.
+
 - Use **Duplicate** beside **Download** to save and open a copy of the current page.
 
 - Check **Batch complete** on each recipe row as you finish crafting.

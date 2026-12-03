@@ -230,28 +230,34 @@ function CreateAndMatchLinks(group:RecipeGroupModel, model:Model, collection:Lin
     return collection;
 }
 
-function ApplySolutionRecipe(recipeModel:RecipeModel, solution:Solution):void
+export function getRecipeMaterialFlow(recipeModel: RecipeModel, recipesPerMinute: number): FlowInformation
 {
-    let flow:FlowInformation = new FlowInformation();
-    recipeModel.flow = flow;
-    let name = `recipe_${recipeModel.iid}`;
-    let recipe = recipeModel.recipe;
-    let solutionValue = (solution[name] || 0) as number;
-    recipeModel.recipesPerMinute = solutionValue;
-    recipeModel.crafterCount = 0;
+    const flow = new FlowInformation();
     for (const item of recipeModel.recipeItems) {
         var goods:RecipeObject = item.goods;
         if (item.type == RecipeIoType.OreDictInput && recipeModel.selectedOreDicts[item.goods.id])
             goods = recipeModel.selectedOreDicts[item.goods.id];
 
         var isProduction = item.type == RecipeIoType.FluidOutput || item.type == RecipeIoType.ItemOutput;
-        let amount = item.amount * item.probability * solutionValue;
+        let amount = item.amount * item.probability * recipesPerMinute;
         let container = goods instanceof Item && goods.container;
         if (container) {
             flow.Add(container.fluid, amount * container.amount, isProduction);
             flow.Add(container.empty, amount, isProduction);
         } else flow.Add(goods, amount, isProduction);
     }
+    return flow;
+}
+
+function ApplySolutionRecipe(recipeModel:RecipeModel, solution:Solution):void
+{
+    let name = `recipe_${recipeModel.iid}`;
+    let recipe = recipeModel.recipe;
+    let solutionValue = (solution[name] || 0) as number;
+    let flow = getRecipeMaterialFlow(recipeModel, solutionValue);
+    recipeModel.flow = flow;
+    recipeModel.recipesPerMinute = solutionValue;
+    recipeModel.crafterCount = 0;
 
     let gtRecipe = recipe?.gtRecipe;
     if (gtRecipe && gtRecipe.durationTicks > 0) {
