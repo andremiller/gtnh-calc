@@ -332,10 +332,16 @@ function FillNeiSpecificRecipes(recipeType:RecipeType) : NeiFiller
 
 function SearchChanged()
 {
-    search = searchBox.value === "" ? null : new SearchQuery(searchBox.value);
-    if (search !== null && (search.words.length === 0 && search.mod === null))
-        search = null;
+    search = ParseSearchQuery(searchBox.value);
     RefreshNeiContents();
+}
+
+function ParseSearchQuery(value:string):SearchQuery | null
+{
+    if (value === "")
+        return null;
+    const query = new SearchQuery(value);
+    return query.words.length === 0 && query.mod === null ? null : query;
 }
 
 type NeiRecipeMap = {[type:string]: NeiRecipeTypeInfo};
@@ -429,7 +435,7 @@ function Back()
         ShowNeiInternal(last.goods, last.mode, last.tabIndex);
 }
 
-export function ShowNei(goods:RecipeObject | null, mode:ShowNeiMode, callback:ShowNeiCallback | null = null)
+export function ShowNei(goods:RecipeObject | null, mode:ShowNeiMode, callback:ShowNeiCallback | null = null, initialSearch:string = "")
 {
     console.log("ShowNei", goods, mode, callback);
     if (callback != null) {
@@ -440,10 +446,14 @@ export function ShowNei(goods:RecipeObject | null, mode:ShowNeiMode, callback:Sh
             neiHistory.push({goods:currentGoods, mode:currentMode, tabIndex:activeTabIndex});
     }
     nei.classList.remove("hidden");
-    ShowNeiInternal(goods, mode);
+    ShowNeiInternal(goods, mode, -1, initialSearch);
+    if (initialSearch !== "") {
+        searchBox.focus();
+        searchBox.select();
+    }
 }
 
-function ShowNeiInternal(goods:RecipeObject | null, mode:ShowNeiMode, tabIndex:number = -1)
+function ShowNeiInternal(goods:RecipeObject | null, mode:ShowNeiMode, tabIndex:number = -1, initialSearch:string = "")
 {
     currentGoods = goods;
     currentMode = mode;
@@ -470,8 +480,8 @@ function ShowNeiInternal(goods:RecipeObject | null, mode:ShowNeiMode, tabIndex:n
         list.push(recipe);
     }
     
-    search = null;
-    searchBox.value = "";
+    searchBox.value = initialSearch;
+    search = ParseSearchQuery(searchBox.value);
 
     // Update tab visibility
     updateTabVisibility();

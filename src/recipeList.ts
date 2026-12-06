@@ -588,7 +588,8 @@ export class RecipeList {
             },
         };
 
-        ShowNei(null, ShowNeiMode.Production, callback);
+        const initialSearch = page.products.length === 0 ? page.name : "";
+        ShowNei(null, ShowNeiMode.Production, callback, initialSearch);
     }
 
     private showNeiForRecipeSelection(targetGroup: RecipeGroupModel) {
