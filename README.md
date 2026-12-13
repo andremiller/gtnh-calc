@@ -9,7 +9,7 @@ Large parts of this project were written using AI assistance, so code style and 
 
 ## Changes since fork
 
-- Updated the data export for **GTNH 2.9.2**. See the [validation record](docs/export-validation-2.9.2.md).
+- Updated the data export for **GTNH 2.9.3**. See the [validation record](docs/export-validation-2.9.3.md).
 
 - **Add Product** starts with the page name as the search query when the page has no products.
 
