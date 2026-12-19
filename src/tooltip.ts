@@ -1,5 +1,7 @@
 import { GetSingleRecipeDom } from "./nei.js";
-import { Goods, Recipe, RecipeInOut } from "./repository.js";
+import { Goods, Item, Fluid, Recipe, RecipeInOut } from "./repository.js";
+import { page } from "./page.js";
+import { formatFluidCells, formatItemStacks } from "./utils.js";
 
 export var currentTooltipElement:HTMLElement | undefined;
 const tooltip = document.getElementById("tooltip")!;
@@ -18,6 +20,7 @@ interface TooltipData {
     action?: string | null;
     goods?: Goods;
     amountText?: string | null;
+    amount?: number | null;
     recipe?: Recipe | null;
     overrideIo?: RecipeInOut[];
 }
@@ -45,7 +48,7 @@ export function ShowTooltip(target: HTMLElement, data: TooltipData): void {
     const action = data.action ?? null;
     const recipe = data.recipe ?? null;
     const overrideIo = data.overrideIo;
-    ShowTooltipRaw(target, header, debug, text, mod, action, recipe, overrideIo, data.goods, data.amountText);
+    ShowTooltipRaw(target, header, debug, text, mod, action, recipe, overrideIo, data.goods, data.amountText, data.amount);
     target.focus();
     target.addEventListener("mouseleave", () => HideTooltip(target), { once: true });
     if (tooltipScrollCache.has(target)) {
@@ -77,7 +80,7 @@ function SetTextOptional(element:HTMLElement, data: string | null, html: boolean
     }
 }
 
-function ShowTooltipRaw(target:HTMLElement, header:string, debug:string|null, description:string|null, mod:string|null, action:string|null, recipe:Recipe|null, overrideIo?:RecipeInOut[], goods?:Goods, amountText?:string|null)
+function ShowTooltipRaw(target:HTMLElement, header:string, debug:string|null, description:string|null, mod:string|null, action:string|null, recipe:Recipe|null, overrideIo?:RecipeInOut[], goods?:Goods, amountText?:string|null, amount?:number|null)
 {
     tooltip.style.display = "block";
     currentTooltipElement = target;
@@ -90,6 +93,8 @@ function ShowTooltipRaw(target:HTMLElement, header:string, debug:string|null, de
         icon.style.setProperty("--pos-y", `${Math.floor(goods.iconId / 256) * -32}px`);
         tooltipHeader.append(icon);
     }
+    const headerText = document.createElement("span");
+    headerText.className = "tooltip-header-text";
     const title = document.createElement("span");
     title.innerHTML = header;
     if (goods && amountText) {
@@ -97,7 +102,22 @@ function ShowTooltipRaw(target:HTMLElement, header:string, debug:string|null, de
         quantity.textContent = ` x ${amountText}`;
         title.append(quantity);
     }
-    tooltipHeader.append(title);
+    headerText.append(title);
+    let amountBreakdown: string | null = null;
+    if (goods && amount !== null && amount !== undefined) {
+        if (goods instanceof Item) {
+            amountBreakdown = formatItemStacks(amount, goods.stackSize);
+        } else if (goods instanceof Fluid) {
+            amountBreakdown = formatFluidCells(amount, page?.settings?.fluidCell ?? "cell");
+        }
+    }
+    if (amountBreakdown) {
+        const breakdown = document.createElement("span");
+        breakdown.className = "tooltip-amount-breakdown";
+        breakdown.textContent = amountBreakdown;
+        headerText.append(breakdown);
+    }
+    tooltipHeader.append(headerText);
     SetTextOptional(tooltipDebugInfo, debug, false);
     SetTextOptional(tooltipText, description, true);
     SetTextOptional(tooltipAction, action, false);

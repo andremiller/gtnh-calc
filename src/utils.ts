@@ -83,6 +83,80 @@ export const TIER_MAX = 13;
 
 export var CoilTierNames = ["Cupronickel", "Kanthal", "Nichrome", "TPV", "HSS-G", "HSS-S", "Naquadah", "Naquadah Alloy", "Trinium", "Electrum Flux", "Awakened Draconium", "Infinity", "Hypogen", "Eternal"];
 
+export type FluidCellType = "cell" | "steel" | "aluminium";
+
+export type FluidCellOption = {
+    id: FluidCellType;
+    name: string;
+    pluralName: string;
+    capacity: number;
+    label: string;
+};
+
+export const FLUID_CELL_OPTIONS: FluidCellOption[] = [
+    { id: "cell", name: "Cell", pluralName: "Cells", capacity: 1000, label: "Cell (1k)" },
+    { id: "steel", name: "Large Steel Fluid Cell", pluralName: "Large Steel Fluid Cells", capacity: 8000, label: "Large Steel Fluid Cell (8k)" },
+    { id: "aluminium", name: "Large Aluminium Fluid Cell", pluralName: "Large Aluminium Fluid Cells", capacity: 32000, label: "Large Aluminium Fluid Cell (32k)" },
+];
+
+export function isFluidCellType(value: unknown): value is FluidCellType {
+    return typeof value === "string" && FLUID_CELL_OPTIONS.some(option => option.id === value);
+}
+
+export function getFluidCellOption(cellType: FluidCellType): FluidCellOption {
+    return FLUID_CELL_OPTIONS.find(option => option.id === cellType) ?? FLUID_CELL_OPTIONS[0];
+}
+
+function splitIntoContainers(amount: number, capacity: number): { count: number; remainder: number } | null {
+    if (!Number.isFinite(amount) || !Number.isFinite(capacity) || capacity <= 0) {
+        return null;
+    }
+    const absAmount = Math.abs(amount);
+    const eps = 1e-9;
+    let count = Math.floor(absAmount / capacity);
+    let remainder = absAmount - count * capacity;
+    if (capacity - remainder <= eps) {
+        count += 1;
+        remainder = 0;
+    } else if (remainder <= eps) {
+        remainder = 0;
+    }
+    if (count === 0) {
+        return null;
+    }
+    return { count, remainder };
+}
+
+export function formatItemStacks(amount: number, stackSize: number): string | null {
+    if (!Number.isFinite(stackSize) || stackSize <= 1) {
+        return null;
+    }
+    const split = splitIntoContainers(amount, stackSize);
+    if (!split) {
+        return null;
+    }
+    const sign = amount < 0 ? "-" : "";
+    const unit = split.count === 1 ? "stack" : "stacks";
+    if (split.remainder === 0) {
+        return `${sign}${formatAmount(split.count)} ${unit}`;
+    }
+    return `${sign}${formatAmount(split.count)} ${unit} + ${formatAmount(split.remainder)}`;
+}
+
+export function formatFluidCells(amount: number, cellType: FluidCellType): string | null {
+    const cell = getFluidCellOption(cellType);
+    const split = splitIntoContainers(amount, cell.capacity);
+    if (!split) {
+        return null;
+    }
+    const sign = amount < 0 ? "-" : "";
+    const unit = split.count === 1 ? cell.name : cell.pluralName;
+    if (split.remainder === 0) {
+        return `${sign}${formatAmount(split.count)} ${unit}`;
+    }
+    return `${sign}${formatAmount(split.count)} ${unit} + ${formatAmount(split.remainder)}L`;
+}
+
 
 export function formatAmount(amount: number): string {
     if (amount < 0.001) {

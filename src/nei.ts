@@ -132,7 +132,7 @@ class NeiRecipeTypeInfo extends Array implements NeiRowAllocator<Recipe>
             var isFluid = goods instanceof Fluid;
             var isGoods = goods instanceof Goods;
             if (isFluid || item.amount != 1)
-                iconAttrs += ` data-amount="${amountText}"`;
+                iconAttrs += ` data-amount="${amountText}" data-raw-amount="${item.amount}"`;
             dom.push(`<item-icon ${iconAttrs}>`);
             if (item.probability < 1 && (type == RecipeIoType.ItemOutput || type == RecipeIoType.FluidOutput))
                 dom.push(`<span class="probability">${Math.round(item.probability*100)}%</span>`);

@@ -1,7 +1,7 @@
 import { ShowNei, ShowNeiMode, ShowNeiCallback } from "./nei.js";
 import { Goods, Repository, Item, Fluid, Recipe } from "./repository.js";
 import { UpdateProject, addProjectChangeListener, GetByIid, RecipeModel, RecipeGroupModel, ProductModel, ModelObject, PageModel, DragAndDrop, page, FlowInformation, LinkAlgorithm, CopyCurrentPageUrl, DownloadCurrentPage, Search } from "./page.js";
-import { voltageTier, GtVoltageTier, formatAmount } from "./utils.js";
+import { voltageTier, GtVoltageTier, formatAmount, FLUID_CELL_OPTIONS, isFluidCellType } from "./utils.js";
 import { ShowTooltip } from "./tooltip.js";
 import { IconBox } from "./itemIcon.js";
 import { ShowDropdown, HideDropdown } from "./dropdown.js";
@@ -277,6 +277,16 @@ export class RecipeList {
             if (obj instanceof PageModel && event.type === "change") {
                 obj.settings.minVoltage = parseInt((event.target as HTMLSelectElement).value);
                 // No need to update project as this only affects new recipes
+            }
+        });
+
+        this.actionHandlers.set("update_fluid_cell", (obj, event) => {
+            if (obj instanceof PageModel && event.type === "change") {
+                const value = (event.target as HTMLSelectElement).value;
+                if (isFluidCellType(value)) {
+                    obj.settings.fluidCell = value;
+                    UpdateProject(true);
+                }
             }
         });
 
@@ -627,9 +637,10 @@ export class RecipeList {
         const renderFlowItems = (items: {[key:string]:number}, group: RecipeGroupModel) => {
             const sortedFlow = Object.entries(items).sort(([,a], [,b]) => Math.abs(b) - Math.abs(a));
             return sortedFlow.map(([goodsId, amount]) => {
-                const amountText = formatAmount(amount/page.timeScale);
+                const scaledAmount = amount / page.timeScale;
+                const amountText = formatAmount(scaledAmount);
                 return `
-                    <item-icon data-id="${goodsId}" class="flow-item" data-amount="${amountText}" data-action="item_icon_click" data-iid="${group.iid}"></item-icon>
+                    <item-icon data-id="${goodsId}" class="flow-item" data-amount="${amountText}" data-raw-amount="${scaledAmount}" data-action="item_icon_click" data-iid="${group.iid}"></item-icon>
                 `;
             }).join('');
         };
@@ -682,8 +693,9 @@ export class RecipeList {
         let gtRecipe = recipe.gtRecipe;
         let shortInfoContent = `<span data-tooltip="recipe" data-iid="${recipeModel.iid}">${crafter?.name ?? recipe.recipeType.name}</span>`;
         let machineCountsText = "";
+        let machineCounts: number | null = null;
         if (gtRecipe && gtRecipe.durationTicks > 0) {
-            let machineCounts = recipeModel.crafterCount;
+            machineCounts = recipeModel.crafterCount;
             machineCountsText = formatAmount(machineCounts);
 
             if (recipeModel.parallels > 1 || recipeModel.overclockName) {
@@ -768,7 +780,7 @@ export class RecipeList {
             shortInfoContent += `<span class="text-small white-text">${GetParameter(machineInfo.info, recipeModel)}</span>`;
         }
 
-        let iconCell = `<td><div class="icon-container"><item-icon data-id="${crafter.id}" data-action="crafter_click" data-iid="${recipeModel.iid}" data-amount="${machineCountsText}">`+
+        let iconCell = `<td><div class="icon-container"><item-icon data-id="${crafter.id}" data-action="crafter_click" data-iid="${recipeModel.iid}" data-amount="${machineCountsText}"${machineCounts !== null ? ` data-raw-amount="${machineCounts}"` : ''}>`+
             `${recipeModel.fixedCrafterCount !== undefined ? `<span class="probability">FIXED</span>` : ''}`+
             `</item-icon></div></td>`;
 
@@ -874,6 +886,9 @@ export class RecipeList {
         const minVoltageOptions = voltageTier.map((tier, index) => 
             `<option value="${index}" ${index === page.settings.minVoltage ? 'selected' : ''}>${tier.name}</option>`
         ).join('');
+        const fluidCellOptions = FLUID_CELL_OPTIONS.map(option =>
+            `<option value="${option.id}" ${option.id === page.settings.fluidCell ? 'selected' : ''}>${option.label}</option>`
+        ).join('');
 
         return `
             <h2>Settings:</h2>
@@ -882,6 +897,12 @@ export class RecipeList {
                     <label>Voltage tier for new recipes:</label>
                     <select data-iid="${page.iid}" data-action="update_min_voltage">
                         ${minVoltageOptions}
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <label>Fluid cell for tooltips:</label>
+                    <select data-iid="${page.iid}" data-action="update_fluid_cell">
+                        ${fluidCellOptions}
                     </select>
                 </div>
                 <div class="setting-item">

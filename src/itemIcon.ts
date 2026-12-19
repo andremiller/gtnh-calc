@@ -54,9 +54,23 @@ export class IconBox extends HTMLElement
         const actionType = this.getAttribute('data-action');
         const label = this.getAttribute('data-amount');
         const amountText = label && /^-?(?:<)?[0-9]/.test(label) ? label : null;
+        const rawAmountAttr = this.getAttribute('data-raw-amount');
+        let amount: number | null = null;
+        if (rawAmountAttr !== null) {
+            const parsed = Number(rawAmountAttr);
+            if (Number.isFinite(parsed)) {
+                amount = parsed;
+            }
+        } else if (amountText !== null) {
+            const parsed = Number(amountText);
+            if (Number.isFinite(parsed)) {
+                amount = parsed;
+            }
+        }
         ShowTooltip(this, {
             goods,
             amountText,
+            amount,
             action: (actionType ? actions[actionType] : undefined) ?? "Left click: Recipes that produce this\nRight click: Recipes that use this"
         });
     }
@@ -109,7 +123,7 @@ export class IconBox extends HTMLElement
     }
 
     static get observedAttributes() {
-        return ['data-id', 'data-amount', 'data-action'];
+        return ['data-id', 'data-amount', 'data-raw-amount', 'data-action'];
     }
 
     attributeChangedCallback(name: string, oldValue: string, newValue: string) {

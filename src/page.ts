@@ -4,6 +4,7 @@ import { showConfirmDialog } from './dialogues.js';
 import { Machine, singleBlockMachine } from "./machines.js";
 import { Choice } from "./machines.js";
 import { SearchQuery } from "./searchQuery.js";
+import { FluidCellType, isFluidCellType } from "./utils.js";
 
 let nextIid = 0;
 
@@ -362,6 +363,7 @@ type Settings = {
     timeUnit: "hour" | "min" | "sec" | "tick";
     wholeRecipes: boolean;
     showMaxPower: boolean;
+    fluidCell: FluidCellType;
 }
 
 export class PageModel extends ModelObject
@@ -372,7 +374,7 @@ export class PageModel extends ModelObject
     private history: string[] = [];
     private readonly MAX_HISTORY = 50;
     status: "not solved" | "solved" | "infeasible" | "unbounded" = "not solved";
-    settings: Settings = {minVoltage: 0, timeUnit: "min", wholeRecipes: false, showMaxPower: false};
+    settings: Settings = {minVoltage: 0, timeUnit: "min", wholeRecipes: false, showMaxPower: false, fluidCell: "cell"};
     timeScale: number = 1;
 
     Visit(visitor: ModelObjectVisitor): void {
@@ -397,6 +399,7 @@ export class PageModel extends ModelObject
             if (source.rootGroup instanceof Object)
                 this.rootGroup = new RecipeGroupModel(source.rootGroup, loadLocalData);
             this.settings.showMaxPower = source.settings?.showMaxPower === true;
+            this.settings.fluidCell = isFluidCellType(source.settings?.fluidCell) ? source.settings.fluidCell : "cell";
             if (source.settings instanceof Object) {
                 if (typeof source.settings.minVoltage === "number")
                     this.settings.minVoltage = source.settings.minVoltage;

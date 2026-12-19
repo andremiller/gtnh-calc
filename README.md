@@ -25,7 +25,7 @@ Large parts of this project were written using AI assistance, so code style and 
 
 - Filter saved pages by name or recipe output, including intermediates and byproducts, as you type.
 
-- Item tooltips show an icon beside the name and include the hovered icon’s quantity.
+- Item tooltips show an icon beside the name, include the hovered icon’s quantity, and show a stack breakdown for items or a fluid cell breakdown for fluids (configurable via the **Fluid cell for tooltips** setting).
 
 - Added quoted exact-phrase search, from [upstream PR #135](https://github.com/ShadowTheAge/gtnh/pull/135) by [Bmandk](https://github.com/Bmandk).
 
